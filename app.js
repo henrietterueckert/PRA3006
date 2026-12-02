@@ -1,4 +1,8 @@
- "use strict"; //so common mistakes (like using an undeclared variable) throw errors instead of failing silently
+// Language: JavaScript (uses D3.js for drawing the SVG chart)
+// What it does: Loads gene data, draws the summary cards, creates the SVG
+// chromosome bar chart, and updates the searchable gene table.
+
+"use strict"; //so common mistakes (like using an undeclared variable) throw errors instead of failing silently
 
 let genes = []; // app's main data store, it starts empty and gets filled once Wikidata responds. Every render function reads from it.
 
@@ -6,6 +10,7 @@ let genes = []; // app's main data store, it starts empty and gets filled once W
 // A lookup table mapping each category key to a display name and color. 
 // Both the summary cards and the table use it. 
 // Each gene has a category property (set in buildGenes) matching one of these keys.
+// Names and colors for the three gene categories
 const CATEGORIES = {
   "breast-only": { name: "Breast cancer only", color: "#d41a5b" },
   shared: { name: "Breast + other cancers", color: "#7c5cbf" },
@@ -15,6 +20,7 @@ const CATEGORIES = {
 
 // sort chromosomes: 1..22, then X, Y, MT, then anything else
 function chromSort(a, b) {
+  // IF-THEN  Picks the sort number based on the chromosome name
   const rank = (c) =>
     /^\d+$/.test(c) ? +c : c === "X" ? 23 : c === "Y" ? 24 : c === "MT" ? 25 : 99;
   return rank(a) - rank(b);
@@ -25,13 +31,18 @@ function chromSort(a, b) {
 // Anything else becomes 99, so it goes last.
 // Subtracting the ranks gives a negative, zero, or positive result, which is what sort needs. This fixes the problem that plain text sorting would put "10" before "2".
 
+
+
+// Draws the SVG bar chart of genes per chromosome using D3. Builds two lists. 
+// Each gene has two Sets: breast-related diseases and other diseases. 
 function renderChromosomes(mode) { // mode is either "percent" or a count
-  // Builds two lists. Each gene has two Sets: breast-related diseases and other diseases. 
-  // A gene linked to both kinds of cancer lands in both lists
-  const breast = genes.filter((g) => g.breastDiseases.size > 0);
+  // Genes linked to breast cancer (shared genes are included here too)
+  const breast = genes.filter((g) => g.breastDiseases.size > 0); 
+  // Genes linked to other cancers (shared genes are included here too)
   const other = genes.filter((g) => g.otherDiseases.size > 0);
+  // // All unique chromosomes, sorted with chromSort
   const chroms = [...new Set(genes.map((g) => g.chromosome))].sort(chromSort);
-  //Takes every gene's chromosome, removes duplicates with a Set, spreads it back into an array, and sorts it with chromSort. 
+  // OVERALL: Takes every gene's chromosome, removes duplicates with a Set, spreads it back into an array, and sorts it with chromSort. 
   // This is the list of x-axis categories.
 
   // For each chromosome, count how many breast genes and how many other-cancer genes sit on it. 

@@ -1,33 +1,43 @@
 <!DOCTYPE html>
+<!-- Tells the browser this is an HTML5 page in English -->
 <html lang="en">
 <head>
+  <!-- Support all characters (UTF-8) and scale nicely on phones and desktops -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Breast cancer genes vs. other cancers</title>
+  <!-- FILE LOAD #1 (Local): Loads our own CSS styles -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
+  <!-- Main content of the page -->
   <main>
+
+    <!-- Shows loading status or error messages from app.js -->
     <p id="status" class="status">Starting…</p>
- 
+
+    <!-- Section 1: Summary cards (filled in by renderSummary() in app.js) -->
     <section>
       <h2>1. Shared vs. unique genes</h2>
-      <div id="summary" class="card"></div>
+      <div id="summary" class="cards"></div>
     </section>
  
+    <!-- Section 2: Chromosome bar chart -->
     <section>
       <h2>2. Chromosome distribution</h2>
       <label>Show:
+        <!-- Switch between percentage and gene count -->
         <select id="chrom-mode">
           <option value="percent">% of each group's genes</option>
           <option value="count">Number of genes</option>
         </select>
       </label>
       <p class="note">Each bar shows the share of breast cancer genes (pink) and other cancer genes (blue) located on each chromosome. A gene linked to both is counted in both groups. X is the X chromosome, MT is mitochondrial DNA (genes located outside the nuclear chromosomes), and "Unknown" means Wikidata has no chromosome recorded for that gene.</p>
+      <!-- Empty box where app.js inserts the SVG chart -->
       <div id="chrom-chart" class="chart"></div>
     </section>
 
+    <!-- Section 3: Search and filter table -->
     <section>
       <h2>3. Gene explorer</h2>
       <input id="search" type="search" placeholder="Search gene name…">
@@ -38,6 +48,7 @@
         <option value="other-only">Other cancers only</option>
       </select>
       <span id="table-count"></span>
+      <!-- Table header is static HTML; rows inside <tbody> are added by renderTable() -->
       <table id="gene-table">
         <thead><tr><th>Gene</th><th>Chromosome</th><th>Category</th><th>Associated cancers</th></tr></thead>
         <tbody></tbody>
@@ -45,9 +56,13 @@
     </section>
   </main>
 
+<!-- Hover box moved and shown by app.js when hovering over chart bars -->
 <div id="tooltip"></div>
+<!-- FILE LOAD (External library from CDN): Loads D3.js v7 for making the SVG chart -->
 <script src="https://d3js.org/d3.v7.min.js"></script>
+<!-- FILE LOAD #3 (Local JS): Loads SPARQL queries and data-cleaning functions first -->
 <script src="sparql.js"></script>
+<!-- FILE LOAD #4 (Local JS): Loads main app logic that uses D3 and sparql.js -->
 <script src="app.js"></script>
 </body>
 </html>
