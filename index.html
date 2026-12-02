@@ -6,7 +6,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Breast cancer genes vs. other cancers</title>
-  <!-- FILE LOAD #1 (Local): Loads our own CSS styles -->
+  <!-- FILE LOAD #1 (local CSS): style.css -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -32,8 +32,8 @@
           <option value="count">Number of genes</option>
         </select>
       </label>
-      <p class="note">Each bar shows the share of breast cancer genes (pink) and other cancer genes (blue) located on each chromosome. A gene linked to both is counted in both groups. X is the X chromosome, MT is mitochondrial DNA (genes located outside the nuclear chromosomes), and "Unknown" means Wikidata has no chromosome recorded for that gene.</p>
-      <!-- Empty box where app.js inserts the SVG chart -->
+      <p class="note">In percent mode, each bar shows the share of breast cancer genes (pink) and other cancer genes (blue) located on each chromosome; in count mode it shows the number of genes. A gene linked to both is counted in both groups. X is the X chromosome, MT is mitochondrial DNA (genes located outside the nuclear chromosomes), and "Unknown" means Wikidata has no chromosome recorded for that gene.</p>
+      <!-- Empty container where app.js inserts the SVG chart -->
       <div id="chrom-chart" class="chart"></div>
     </section>
 
@@ -58,7 +58,7 @@
 
 <!-- Hover box moved and shown by app.js when hovering over chart bars -->
 <div id="tooltip"></div>
-<!-- FILE LOAD (External library from CDN): Loads D3.js v7 for making the SVG chart -->
+<!-- FILE LOAD #2 (external library, CDN): D3.js v7 for drawing the SVG chart -->
 <script src="https://d3js.org/d3.v7.min.js"></script>
 <!-- FILE LOAD #3 (Local JS): Loads SPARQL queries and data-cleaning functions first -->
 <script src="sparql.js"></script>

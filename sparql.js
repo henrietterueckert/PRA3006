@@ -5,7 +5,7 @@
 
 const SPARQL_ENDPOINT = "https://query.wikidata.org/sparql";
 
-// Human genes (Q7187) with a "genetic association" (P2293) to any cancer
+// Genes (Q7187) found in humans (P703 = Homo sapiens) with a "genetic association" (P2293) to any cancer
 // (Q12078 or a subclass of it), plus the gene's chromosome (P1057).
 const SPARQL_QUERY = `
 SELECT ?gene ?geneLabel ?chromosomeLabel ?disease ?diseaseLabel WHERE {
@@ -30,11 +30,11 @@ SELECT ?gene ?geneLabel ?chromosomeLabel ?disease ?diseaseLabel WHERE {
 }`;
 
 
-// Secondary SPARQL query: fetches IDs of breast cancer (wd:Q128581) and all its
-// subtypes (wdt:P279* = subclass of, 0 or more steps) so app.js can classify
+// Secondary SPARQL query: fetches breast cancer (wd:Q128581) and all its subtypes
+//  (wdt:P279* = subclass of, 0 or more steps) so app.js can classify
 // whether a cancer-associated gene is linked to breast cancer or other cancers.
 // Returned SPARQL variable: ?disease
-// small and fast: just the IDs of breast cancer and its subtypes
+// small and fast: returns only the URIs of breast cancer and its subtypes (idFromUri extracts the IDs)
 const BREAST_DISEASE_QUERY = `
 SELECT ?disease WHERE { ?disease wdt:P279* wd:Q128581. }`;
 
@@ -61,7 +61,8 @@ async function runQuery(query) {
 // so it displays on screen rather than trying to read non-existent JSON results.
 
 // "human chromosome 17" -> "17"; unknown/missing -> "Unknown"
-// Normalizes raw chromosome label text into a short label ("17", "X", "Y", "MT", or "Unknown").
+// Normalizes a raw chromosome label into a short label ("17", "X", "Y", "MT" or "Unknown");
+// if no pattern matches, the original label is returned unchanged.
 function cleanChromosome(label) {
   if (!label) return "Unknown"; // If label is missing/empty/undefined, return "Unknown"
   if (/mitochondrial/i.test(label)) return "MT"; // If the chromosome label mentions "mitochondrial" (in any upper/lowercase letters), this line returns "MT" for mitochondrial DNA.
@@ -94,7 +95,7 @@ function buildGenes(rows, breastIds) {
     const g = map.get(id);
     // Check if this row's disease is breast cancer or a breast cancer subtype
     const isBreast = breastIds.has(idFromUri(r.disease.value));
-    //mPut disease in breastDiseases if breast cancer, else otherDiseases
+    // Put disease in breastDiseases if breast cancer, else otherDiseases
     (isBreast ? g.breastDiseases : g.otherDiseases).add(r.diseaseLabel.value);
   }
   // Loop through each gene to decide its final category
