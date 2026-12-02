@@ -7,10 +7,9 @@
 let genes = []; // app's main data store, it starts empty and gets filled once Wikidata responds. Every render function reads from it.
 
 
-// A lookup table mapping each category key to a display name and color. 
-// Both the summary cards and the table use it. 
-// Each gene has a category property (set in buildGenes) matching one of these keys.
-// Names and colors for the three gene categories
+// Lookup table: maps each category key to a display name and a color.
+// The summary cards use the name and color; the table uses only the name.
+// Each gene's category property (set in buildGenes) matches one of these keys.
 const CATEGORIES = {
   "breast-only": { name: "Breast cancer only", color: "#d41a5b" },
   shared: { name: "Breast + other cancers", color: "#7c5cbf" },
@@ -20,27 +19,24 @@ const CATEGORIES = {
 
 // sort chromosomes: 1..22, then X, Y, MT, then anything else
 function chromSort(a, b) {
-  // IF-THEN  Picks the sort number based on the chromosome name
+  // Ternary operators (if-then-else) pick a sort number from the chromosome name
   const rank = (c) =>
     /^\d+$/.test(c) ? +c : c === "X" ? 23 : c === "Y" ? 24 : c === "MT" ? 25 : 99;
   return rank(a) - rank(b);
 }
-// A comparison function for .sort(). It converts each chromosome name into a number:
-// If the name is all digits (/^\d+$/), use that number ("17" becomes 17).
-// X becomes 23, Y becomes 24, MT (mitochondrial) becomes 25.
-// Anything else becomes 99, so it goes last.
-// Subtracting the ranks gives a negative, zero, or positive result, which is what sort needs. This fixes the problem that plain text sorting would put "10" before "2".
-
+// Used by .sort(): digits stay numbers ("17" -> 17), X=23, Y=24, MT=25, anything else=99.
+// Subtracting the ranks gives a negative, zero or positive result, which is what sort needs.
+// Plain text sorting would wrongly put "10" before "2"
 
 
 // Draws the SVG bar chart of genes per chromosome using D3. Builds two lists. 
 // Each gene has two Sets: breast-related diseases and other diseases. 
-function renderChromosomes(mode) { // mode is either "percent" or a count
+function renderChromosomes(mode) { // mode is "percent" or "count" (the value of the #chrom-mode dropdown)
   // Genes linked to breast cancer (shared genes are included here too)
   const breast = genes.filter((g) => g.breastDiseases.size > 0); 
   // Genes linked to other cancers (shared genes are included here too)
   const other = genes.filter((g) => g.otherDiseases.size > 0);
-  // // All unique chromosomes, sorted with chromSort
+  // All unique chromosomes, sorted with chromSort
   const chroms = [...new Set(genes.map((g) => g.chromosome))].sort(chromSort);
   // OVERALL: Takes every gene's chromosome, removes duplicates with a Set, spreads it back into an array, and sorts it with chromSort. 
   // This is the list of x-axis categories.
@@ -63,9 +59,9 @@ function renderChromosomes(mode) { // mode is either "percent" or a count
   // drawing area
   // Sets the drawing size and margins (top, right, bottom, left). Then it 
   // selects the #chrom-chart container, clears any old chart with .html(""), 
-  // and adds a new <svg>. The viewBox makes it scale responsively.
+  // and adds a new <svg>. he viewBox sets the internal coordinate system; the CSS rule .chart svg { width: 100% } makes it scale.
   const W = 900, H = 380, m = { t: 20, r: 20, b: 50, l: 55 };   // Chart size (W x H) and margins (`m`: top, right, bottom, left)
-  const svg = d3.select("#chrom-chart").html("").append("svg").attr("viewBox", `0 0 ${W} ${H}`); // Clear old chart and create a new responsive <svg> element
+  const svg = d3.select("#chrom-chart").html("").append("svg").attr("viewBox", `0 0 ${W} ${H}`); // Clear the old chart and add a new <svg>; the viewBox sets its internal coordinate system
 
   // d3 scales: they convert data values into pixel positions
   const x0 = d3.scaleBand().domain(chroms).range([m.l, W - m.r]).padding(0.2);
@@ -159,7 +155,7 @@ function renderTable() {
     })
     .join("");
 
-// Show a note if more than 500 genes match
+// Show a "first 500" note if more than 500 genes match, otherwise show the plain count
   document.getElementById("table-count").textContent =
     matches.length > 500
       ? "Showing first 500 of " + matches.length + " genes. Refine your search to see more."
@@ -187,12 +183,12 @@ async function init() {
     status.textContent = "Error: " + e.message;
   }
 }
-// re-draw when the dropdown changes i.e. update the page when the user interacts with the controls. redraw when mode changes
+// Event handler: redraw the chart when the mode dropdown changes (the guard skips it until data has loaded)
 document.getElementById("chrom-mode").onchange = (e) => {
   if (genes.length) renderChromosomes(e.target.value);
 };
 
-// Update table as user types in search box
+// Event handler: update the table as the user types (same guard: genes is empty until data arrives)
 document.getElementById("search").oninput = () => { if (genes.length) renderTable(); };
 
 // Update table when category filter changes
