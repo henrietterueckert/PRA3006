@@ -54,19 +54,20 @@ function renderChromosomes(mode) { // mode is either "percent" or a count
     const o = other.filter((g) => g.chromosome === c).length;
     return {
       chrom: c,
-      Breast: mode === "percent" ? (100 * b) / breast.length : b,
-      Other: mode === "percent" ? (100 * o) / other.length : o,
+      Breast: mode === "percent" ? (100 * b) / breast.length : b, // Use % if mode is "percent", otherwise use count `b`
+      Other: mode === "percent" ? (100 * o) / other.length : o, //Use % if mode is "percent", otherwise use count `o`
     };
   });
+
 
   // drawing area
   // Sets the drawing size and margins (top, right, bottom, left). Then it 
   // selects the #chrom-chart container, clears any old chart with .html(""), 
   // and adds a new <svg>. The viewBox makes it scale responsively.
-  const W = 900, H = 380, m = { t: 20, r: 20, b: 50, l: 55 };
-  const svg = d3.select("#chrom-chart").html("").append("svg").attr("viewBox", `0 0 ${W} ${H}`);
+  const W = 900, H = 380, m = { t: 20, r: 20, b: 50, l: 55 };   // Chart size (W x H) and margins (`m`: top, right, bottom, left)
+  const svg = d3.select("#chrom-chart").html("").append("svg").attr("viewBox", `0 0 ${W} ${H}`); // Clear old chart and create a new responsive <svg> element
 
-  // scales: they convert data values into pixel positions
+  // d3 scales: they convert data values into pixel positions
   const x0 = d3.scaleBand().domain(chroms).range([m.l, W - m.r]).padding(0.2);
   const x1 = d3.scaleBand().domain(["Breast", "Other"]).range([0, x0.bandwidth()]).padding(0.05);
   const y = d3.scaleLinear()
@@ -74,15 +75,15 @@ function renderChromosomes(mode) { // mode is either "percent" or a count
     .nice()
     .range([H - m.b, m.t]);
 
-  // axes
+  // axes, axes labels in svg
   svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x0));
   svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y));
   svg.append("text").attr("x", W / 2).attr("y", H - 10).attr("text-anchor", "middle").text("Chromosome");
   svg.append("text").attr("transform", "rotate(-90)").attr("x", -H / 2).attr("y", 15)
     .attr("text-anchor", "middle")
-    .text(mode === "percent" ? "% of that group's genes" : "Number of genes");
+    .text(mode === "percent" ? "% of that group's genes" : "Number of genes"); // Choose y-axis label based on `mode`
 
-  // bars: one <g> per chromosome, two <rect> inside each
+  // bars: one <g> per chromosome, two <rect> inside each. Draw grouped SVG <rect> bars and show/hide tooltip on hover
   const tip = d3.select("#tooltip");
   svg.selectAll("g.chrom")
     .data(data)
@@ -96,24 +97,32 @@ function renderChromosomes(mode) { // mode is either "percent" or a count
     .attr("y", (d) => y(d.value))
     .attr("width", x1.bandwidth())
     .attr("height", (d) => y(0) - y(d.value))
+    // Pink for Breast bars, blue for Other bars
     .attr("fill", (d) => (d.key === "Breast" ? "#d6336c" : "#3b82c4"))
     .on("mousemove", (event, d) => {
+      // Add "%" sign in percent mode, nothing in count mode
       const unit = mode === "percent" ? "%" : "";
       tip.style("opacity", 1)
         .style("left", event.pageX + 12 + "px")
         .style("top", event.pageY + 12 + "px")
+        // Pick label ("breast"/"other") and decimals (1 or 0)
         .text(`Chr ${d.chrom}, ${d.key === "Breast" ? "breast" : "other"}: ${d.value.toFixed(mode === "percent" ? 1 : 0)}${unit}`);
     })
     .on("mouseleave", () => tip.style("opacity", 0));
-  // legend
+
+
+  // Draw the color legend in the top-right corner of the SVG
   [["Breast cancer genes", "#d6336c"], ["Other cancer genes", "#3b82c4"]].forEach(([t, c], i) => {
     svg.append("rect").attr("x", W - 200).attr("y", m.t + i * 20).attr("width", 12).attr("height", 12).attr("fill", c);
     svg.append("text").attr("x", W - 183).attr("y", m.t + 11 + i * 20).text(t);
   });
 }
 
+// Creates the summary cards showing how many genes are in each category
 function renderSummary() {
   let html = "";
+
+  // Loop through each category key (`cat`) in CATEGORIES
   for (const cat in CATEGORIES) {
     const n = genes.filter((g) => g.category === cat).length;
     html += `<div class="card" style="border-top:6px solid ${CATEGORIES[cat].color}">
@@ -122,12 +131,14 @@ function renderSummary() {
   document.getElementById("summary").innerHTML = html;
 }
 
+// Escapes special characters so text from data doesn't break HTML tags
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
   );
 }
 
+// Filters and displays matching genes in the table (capped at 500 rows for speed)
 function renderTable() {
   const q = document.getElementById("search").value.trim().toLowerCase();
   const cat = document.getElementById("category-filter").value;
@@ -148,16 +159,19 @@ function renderTable() {
     })
     .join("");
 
+// Show a note if more than 500 genes match
   document.getElementById("table-count").textContent =
     matches.length > 500
       ? "Showing first 500 of " + matches.length + " genes. Refine your search to see more."
       : matches.length + " genes";
 }
 
+// Runs when the page loads: fetches data from Wikidata and renders the page
 async function init() {
   const status = document.getElementById("status");
   try {
     status.textContent = "Querying Wikidata…";
+    // Run both SPARQL queries at the same time
     const [rows, breastRows] = await Promise.all([
       runQuery(SPARQL_QUERY),
       runQuery(BREAST_DISEASE_QUERY),
@@ -168,17 +182,22 @@ async function init() {
     renderSummary();
     renderChromosomes(document.getElementById("chrom-mode").value);
     renderTable();
+    // show error message if something goes wrong
   } catch (e) {
     status.textContent = "Error: " + e.message;
   }
 }
-// re-draw when the dropdown changes
+// re-draw when the dropdown changes i.e. update the page when the user interacts with the controls. redraw when mode changes
 document.getElementById("chrom-mode").onchange = (e) => {
   if (genes.length) renderChromosomes(e.target.value);
 };
 
+// Update table as user types in search box
 document.getElementById("search").oninput = () => { if (genes.length) renderTable(); };
+
+// Update table when category filter changes
 document.getElementById("category-filter").onchange = () => { if (genes.length) renderTable(); };
 
+// Start loading data
 init();
 
