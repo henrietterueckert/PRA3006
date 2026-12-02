@@ -1,84 +1,113 @@
-/* Page layout and default font */
+/* Basic page setup: clean white background, readable line width, simple font */
 body {
-  max-width: 920px;
+  max-width: 900px;
   margin: 2rem auto;
-  padding: 0 1.25rem;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  padding: 0 1rem;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 15px;
   line-height: 1.5;
-  color: #222;
-  background: #f9fafb;
+  color: #111;
+  background: #fff;
 }
 
-/* Space between sections */
+/* Separate sections with a simple line instead of heavy card boxes */
 section {
-  margin-bottom: 2rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid #ddd;
 }
 
-/* Summary cards side by side */
+section:last-of-type {
+  border-bottom: none;
+}
+
+h2 {
+  margin: 0 0 0.75rem 0;
+  font-size: 1.15rem;
+}
+
+.status {
+  color: #555;
+  font-style: italic;
+}
+
+.note {
+  color: #555;
+  font-size: 0.9rem;
+}
+
+/* Summary numbers: simple side-by-side layout */
 #summary {
   display: flex;
   gap: 1rem;
   flex-wrap: wrap;
+  border: none;
+  padding: 0;
 }
 
 .card {
   flex: 1 1 160px;
-  padding: 0.85rem 1rem;
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
+  padding: 0.75rem;
+  border: 1px solid #ddd;
 }
 
 .card .big {
   font-size: 1.8rem;
-  font-weight: 700;
+  font-weight: bold;
 }
 
-/* Scale SVG chart to fit page width */
+/* Make the D3 SVG chart scale to the page width */
 .chart svg {
   width: 100%;
   height: auto;
   display: block;
 }
 
-/* Tooltip hidden until mouse hovers over a bar */
+/* Hover tooltip for chart bars (hidden until mouseover) */
 #tooltip {
   position: absolute;
   pointer-events: none;
   opacity: 0;
-  background: rgba(15, 23, 42, 0.9);
+  background: #222;
   color: #fff;
-  padding: 5px 9px;
-  border-radius: 4px;
+  padding: 4px 8px;
   font-size: 0.85rem;
 }
 
-/* Inputs and dropdowns */
+/* Search input and dropdowns */
 select,
 input[type="search"] {
-  padding: 0.35rem 0.55rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 4px;
-  background: #fff;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #bbb;
   font-size: 0.95rem;
+  background: #fff;
 }
 
-/* Table formatting */
+#table-count {
+  color: #555;
+  font-size: 0.9rem;
+  margin-left: 0.5rem;
+}
+
+/* Gene table */
 #gene-table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 0.65rem;
-  background: #fff;
+  margin-top: 0.75rem;
   font-size: 0.9rem;
 }
 
 #gene-table th,
 #gene-table td {
   text-align: left;
-  padding: 0.45rem 0.6rem;
-  border-bottom: 1px solid #e2e8f0;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid #ddd;
+  vertical-align: top;
+}
+
+#gene-table th {
+  border-bottom: 2px solid #999;
 }
 
 #gene-table tbody tr:hover {
-  background: #f1f5f9;
+  background: #f5f5f5;
 }
