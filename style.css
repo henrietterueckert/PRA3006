@@ -1,73 +1,84 @@
+/* Page layout and default font */
 body {
-  margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: #222;
-  background: #fafafa;
+  max-width: 920px;
+  margin: 2rem auto;
+  padding: 0 1.25rem;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   line-height: 1.5;
+  color: #222;
+  background: #f9fafb;
 }
 
-main {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 1rem;
-}
-
+/* Space between sections */
 section {
-  background: #fff;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 1rem 1.25rem 1.25rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 2rem;
 }
 
-h2 { margin-top: 0; font-size: 1.25rem; }
+/* Summary cards side by side */
+#summary {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
 
-.status { color: #666; font-style: italic; }
-.note { color: #666; font-size: .9rem; }
-
-/* section 1: summary cards */
-.cards { display: flex; gap: 1rem; flex-wrap: wrap; }
 .card {
-  flex: 1 1 180px;
-  text-align: center;
-  padding: 1rem;
-  background: #fafafa;
-  border: 1px solid #ddd;
+  flex: 1 1 160px;
+  padding: 0.85rem 1rem;
+  background: #fff;
+  border: 1px solid #e2e8f0;
   border-radius: 6px;
 }
-.card .big { font-size: 2.4rem; font-weight: 700; }
 
-/* charts */
-.chart svg { width: 100%; height: auto; display: block; }
+.card .big {
+  font-size: 1.8rem;
+  font-weight: 700;
+}
 
-/* tooltip: hidden until you hover a chart mark */
+/* Scale SVG chart to fit page width */
+.chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Tooltip hidden until mouse hovers over a bar */
 #tooltip {
   position: absolute;
   pointer-events: none;
   opacity: 0;
-  background: rgba(0, 0, 0, .85);
+  background: rgba(15, 23, 42, 0.9);
   color: #fff;
-  padding: 4px 8px;
+  padding: 5px 9px;
   border-radius: 4px;
-  font-size: .85rem;
-  z-index: 10;
+  font-size: 0.85rem;
 }
 
-/* section 4: controls and table */
-select, input[type="search"] {
-  padding: .4rem .6rem;
-  border: 1px solid #ddd;
+/* Inputs and dropdowns */
+select,
+input[type="search"] {
+  padding: 0.35rem 0.55rem;
+  border: 1px solid #cbd5e1;
   border-radius: 4px;
-  font-size: .95rem;
+  background: #fff;
+  font-size: 0.95rem;
 }
-#table-count { color: #666; font-size: .9rem; margin-left: .5rem; }
 
-#gene-table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: .75rem; }
-#gene-table th, #gene-table td {
+/* Table formatting */
+#gene-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.65rem;
+  background: #fff;
+  font-size: 0.9rem;
+}
+
+#gene-table th,
+#gene-table td {
   text-align: left;
-  padding: .45rem .6rem;
-  border-bottom: 1px solid #ddd;
-  vertical-align: top;
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid #e2e8f0;
 }
-#gene-table th { background: #fafafa; }
-#gene-table tbody tr:hover { background: #f3f3f8; }
+
+#gene-table tbody tr:hover {
+  background: #f1f5f9;
+}
