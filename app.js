@@ -1,9 +1,11 @@
+//hello
+// 
 "use strict";
 
 let genes = [];
 
 const CATEGORIES = {
-  "breast-only": { name: "Breast cancer only", color: "#d6336c" },
+  "breast-only": { name: "Breast cancer only", color: "#d41a5b" },
   shared: { name: "Breast + other cancers", color: "#7c5cbf" },
   "other-only": { name: "Other cancers only", color: "#3b82c4" },
 };
