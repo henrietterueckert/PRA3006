@@ -9,7 +9,7 @@ https://henrietterueckert.github.io/PRA3006/
 
 1. **Shared vs. unique genes:** Which human genes associated with breast cancer are also associated with other cancers, and which are unique to breast cancer?
 2. **Chromosomal distribution:** Are breast cancer-associated genes distributed differently across chromosomes compared to genes associated with other cancers?
-3. **Future extension (out of scope for current version):** Do breast-cancer-specific and shared/other cancer genes differ in the cellular processes or pathways they participate in? *(Not implemented due to time constraints, though extendable via Gene Ontology annotations in Wikidata.)*
+3. **Future extension (out of scope for current version):** Do breast-cancer-specific and shared/other cancer genes differ in the cellular processes or pathways they participate in? *(Not implemented due to time constraints)*
 
 
 ## External Dependencies & Data Sources
@@ -30,4 +30,4 @@ Based on the live Wikidata query results:
 * Out of 417 cancer-linked human genes, 35 are only linked to breast cancer, 17 are linked to both breast and other cancers, and 365 are only linked to other cancers.
 * Breast cancer genes have the highest share on chromosomes 10 and 17 (around 11–12% each), while other cancer genes have higher shares on chromosomes like 2 and 3 (around 9–10% each).
 * Chromosome X has a small share in both groups, MT is nearly absent, and a small share has an unknown chromosome.
-* These results reflect what is currently recorded in Wikidata, not cell mechanisms or every gene in biology.[cite: 4, 6]
+* These results reflect what is currently recorded in Wikidata, not cell mechanisms or every gene in biology.
