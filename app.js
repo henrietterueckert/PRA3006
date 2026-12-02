@@ -1,9 +1,11 @@
-//hello
-// 
-"use strict";
+ "use strict"; //so common mistakes (like using an undeclared variable) throw errors instead of failing silently
 
-let genes = [];
+let genes = []; // app's main data store, it starts empty and gets filled once Wikidata responds. Every render function reads from it.
 
+
+// A lookup table mapping each category key to a display name and color. 
+// Both the summary cards and the table use it. 
+// Each gene has a category property (set in buildGenes) matching one of these keys.
 const CATEGORIES = {
   "breast-only": { name: "Breast cancer only", color: "#d41a5b" },
   shared: { name: "Breast + other cancers", color: "#7c5cbf" },
@@ -17,14 +19,25 @@ function chromSort(a, b) {
     /^\d+$/.test(c) ? +c : c === "X" ? 23 : c === "Y" ? 24 : c === "MT" ? 25 : 99;
   return rank(a) - rank(b);
 }
+// A comparison function for .sort(). It converts each chromosome name into a number:
+// If the name is all digits (/^\d+$/), use that number ("17" becomes 17).
+// X becomes 23, Y becomes 24, MT (mitochondrial) becomes 25.
+// Anything else becomes 99, so it goes last.
+// Subtracting the ranks gives a negative, zero, or positive result, which is what sort needs. This fixes the problem that plain text sorting would put "10" before "2".
 
-function renderChromosomes(mode) {
-  // two groups; a "shared" gene is in both
+function renderChromosomes(mode) { // mode is either "percent" or a count
+  // Builds two lists. Each gene has two Sets: breast-related diseases and other diseases. 
+  // A gene linked to both kinds of cancer lands in both lists
   const breast = genes.filter((g) => g.breastDiseases.size > 0);
   const other = genes.filter((g) => g.otherDiseases.size > 0);
   const chroms = [...new Set(genes.map((g) => g.chromosome))].sort(chromSort);
+  //Takes every gene's chromosome, removes duplicates with a Set, spreads it back into an array, and sorts it with chromSort. 
+  // This is the list of x-axis categories.
 
-  // one data object per chromosome: { chrom: "17", Breast: 12.5, Other: 8.1 }
+  // For each chromosome, count how many breast genes and how many other-cancer genes sit on it. 
+  // In percent mode, each count is divided by the size of its own group, 
+  // so the result is "what share of breast genes are on this chromosome".
+  //  This makes the two groups comparable even though they differ in size.
   const data = chroms.map((c) => {
     const b = breast.filter((g) => g.chromosome === c).length;
     const o = other.filter((g) => g.chromosome === c).length;
@@ -36,6 +49,9 @@ function renderChromosomes(mode) {
   });
 
   // drawing area
+  // Sets the drawing size and margins (top, right, bottom, left). Then it 
+  // selects the #chrom-chart container, clears any old chart with .html(""), 
+  // and adds a new <svg>. The viewBox makes it scale responsively.
   const W = 900, H = 380, m = { t: 20, r: 20, b: 50, l: 55 };
   const svg = d3.select("#chrom-chart").html("").append("svg").attr("viewBox", `0 0 ${W} ${H}`);
 
